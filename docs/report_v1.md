@@ -122,7 +122,7 @@ At effective memory bandwidth of ~31 GB/s (measured: 485 MB * 64.24 tok/s for 0.
 
 ## 6. Limitations (honest)
 
-1. **3 points, same family (Qwen2.5)**: a 2-parameter fit on 3 points is overdetermined. The 0.6% agreement on the 3rd point is encouraging but is NOT independent validation.
+1. **3 points, same family (Qwen2.5)**: a 2-parameter fit on 3 points is overdetermined. The 2.8% agreement on the 3rd point is encouraging but is NOT independent validation.
 2. **One quantization (Q4_K_M)**: scaling with Q8, Q2, etc. is untested.
 3. **One machine (i7-1165G7)**: coefficients a and b are hardware-specific.
 4. **Thermal effect**: Qwen3B decode ran 5 min continuous at 24.6 W; preflight tok/s was 17.5 vs 16.65 in sustained load (-4.9%). This may inflate J/token for the largest model.
