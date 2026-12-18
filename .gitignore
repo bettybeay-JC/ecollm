@@ -1,0 +1,11 @@
+﻿.venv/
+__pycache__/
+*.pyc
+*.gguf
+*.csv
+!data/README.md
+*.png
+!figures/.gitkeep
+*.mp4
+.DS_Store
+Thumbs.db
