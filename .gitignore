@@ -1,10 +1,12 @@
-﻿.venv/
+.venv/
 __pycache__/
 *.pyc
 *.gguf
 *.csv
 !data/README.md
 *.png
+!figures/j_per_token_vs_size.png
+!figures/decode_prefill_ratio.png
 !figures/.gitkeep
 *.mp4
 .DS_Store
