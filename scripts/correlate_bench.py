@@ -78,6 +78,7 @@ if __name__ == '__main__':
     n_gen = int(row['n_gen'])
     n_prompt = int(row['n_prompt'])
     avg_ts = float(row['avg_ts'])
+    n_token_tot = (n_gen if n_gen > 0 else n_prompt) * n_rep
     bench_duration_s = (avg_ns * n_rep) / 1e9
     t_start = test_time_local
     t_end = t_start + timedelta(seconds=bench_duration_s)
@@ -99,7 +100,6 @@ if __name__ == '__main__':
     if durata_eff > 0:
         print(f'Potenza media finestra: {e_lorda/durata_eff:.2f} W')
 
-    n_token_tot = n_gen * n_rep
     j_per_token_lord = e_lorda / n_token_tot
 
     print(f'')
@@ -132,4 +132,5 @@ if __name__ == '__main__':
         print(f'J/token (lordo): {j_per_token_lord:.4f} J/token')
         print(f'')
         print(f'Consiglio: usare J/token netto con idle esterno (pulito) come valore ufficiale')
+
 
