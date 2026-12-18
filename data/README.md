@@ -11,12 +11,19 @@ Per rigenerarli, segui il protocollo in docs/measurement_protocol.md.
 - bench1_decode_llama.csv: output llama-bench del primo benchmark
 - hwinfo_bench_qwen05b_decode.csv: tentativo fallito (log fermato prima del benchmark)
 - bench_qwen05b_decode_llama.csv: output llama-bench tentativo fallito
-- hwinfo_bench_qwen05b_decode_v2.csv: benchmark ufficiale (107 campioni, ~106 s)
-- bench_qwen05b_decode_v2_llama.csv: output llama-bench ufficiale
+- hwinfo_bench_qwen05b_decode_v2.csv: benchmark ufficiale decode (107 campioni, ~106 s)
+- bench_qwen05b_decode_v2_llama.csv: output llama-bench ufficiale decode
+- hwinfo_bench_qwen05b_prefill.csv: benchmark ufficiale prefill
+- bench_qwen05b_prefill_llama.csv: output llama-bench ufficiale prefill
 
-## Risultato chiave (v1)
+## Risultati chiave (v1) - Qwen2.5-0.5B-Instruct Q4_K_M, CPU-only
 
-- Qwen2.5-0.5B Q4_K_M, decode puro, CPU-only
-- J/token (netto, idle pulito): 0.4410 J/token
-- J/token (lordo): 0.4851 J/token
-- Incertezza: +/-0.04 J/token
+| Fase | n token | Durata | Potenza media | Energia netta | J/token netto | J/token lordo |
+|---|---|---|---|---|---|---|
+| Prefill | 15360 | 44.14 s | 35.58 W | 1445.0 J | 0.0941 | 0.1023 |
+| Decode | 5120 | 79.19 s | 31.36 W | 2258.0 J | 0.4410 | 0.4851 |
+
+Idle baseline ufficiale: 2.850 W (misurato separatamente in condizioni controllate).
+
+Osservazione: il decode costa ~4.7x piu del prefill per token (fisica: prefill e compute-bound e ammortizza la lettura dei pesi su 512 token; decode e memory-bound e legge tutto il modello per 1 token).
+
