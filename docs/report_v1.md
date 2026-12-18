@@ -1,4 +1,4 @@
-﻿# EcoLLM v1 - Energy per Token (J/token) for CPU LLM Inference
+# EcoLLM v1 - Energy per Token (J/token) for CPU LLM Inference
 
 **Author**: Matteo
 **Date**: 2026-12-18
@@ -11,7 +11,7 @@
 
 We present a reproducible measurement protocol for **J/token** (Joule per token generated) during LLM inference on CPU. We measure three Qwen2.5 models (0.5B, 1.5B, 3B parameters, Q4_K_M quantization) on a consumer laptop (Intel i7-1165G7, no NVIDIA GPU), using llama.cpp with Vulkan disabled and HWiNFO64 SVID power logging.
 
-Our main result: **decode-phase J/token follows a linear model in model size**, J/token_decode = a + b * (MB), with a = 0.184 J/token and b = 0.00053 J/MB. The model predicts the 3B result within 0.6% using parameters fitted on 0.5B and 1.5B.
+Our main result: **decode-phase J/token follows a linear model in model size**, J/token_decode = a + b * (MB), with a = 0.193 J/token and b = 0.000512 J/MB. The model predicts the 3B result within 2.8% using parameters fitted on 0.5B and 1.5B.
 
 The prefill phase is compute-bound and does not follow the same linear model. Decode costs 4.7-5.3x more J/token than prefill.
 
@@ -93,11 +93,11 @@ All scripts are in scripts/. Raw CSV files are in data/ (not versioned; regenera
 
 Fitting J/token_decode = a + b * MB on Qwen2.5-0.5B and Qwen2.5-1.5B:
 
-- **a = 0.184 J/token** (fixed per-token cost)
-- **b = 0.00053 J/MB** (cost per MB of model weights read)
+- **a = 0.193 J/token** (fixed per-token cost)
+- **b = 0.000512 J/MB** (cost per MB of model weights read)
 
-Prediction for Qwen2.5-3B (not used in fit): 0.184 + 0.00053 * 2099 = 1.296 J/token.
-Measured: 1.304 J/token. **Agreement: 0.6%.**
+Prediction for Qwen2.5-3B (not used in fit): 0.193 + 0.000512 * 2099 = 1.268 J/token.
+Measured: 1.304 J/token. **Agreement: 2.8%.**
 
 ### 4.3 Prefill: does not fit a linear model in MB
 
@@ -113,10 +113,10 @@ Physically: in decode, one full read of the model weights (MB) serves 1 token (m
 
 The linear model for decode has a direct physical reading:
 
-- **a = 0.184 J/token**: fixed energy cost per token, independent of model size. This includes activation computation, KV-cache access, and per-token overhead.
-- **b = 0.00053 J/MB**: energy cost per MB of model weights read from DRAM during each decode step.
+- **a = 0.193 J/token**: fixed energy cost per token, independent of model size. This includes activation computation, KV-cache access, and per-token overhead.
+- **b = 0.000512 J/MB**: energy cost per MB of model weights read from DRAM during each decode step.
 
-At effective memory bandwidth of ~31 GB/s (measured: 485 MB * 64.24 tok/s for 0.5B), 1 MB takes ~32 us to read. The power implied by b is 0.00053 J / 32 us = ~16.5 W. This is about half of the average measured package power (25-31 W), consistent with the fixed term a accounting for the rest.
+At effective memory bandwidth of ~31 GB/s (measured: 485 MB * 64.24 tok/s for 0.5B), 1 MB takes ~32 us to read. The power implied by b is 0.000512 J / 32 us = ~16.0 W. This is about half of the average measured package power (25-31 W), consistent with the fixed term a accounting for the rest.
 
 ---
 
