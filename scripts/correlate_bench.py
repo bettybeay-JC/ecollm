@@ -25,7 +25,6 @@ def parse_hwinfo(path):
             date_str = r[0]
             time_str = r[idx_time]
             ts = datetime.strptime(date_str + ' ' + time_str.split('.')[0], '%d.%m.%Y %H:%M:%S')
-            # Aggiungi millisecondi se presenti
             if '.' in time_str:
                 ms = int(time_str.split('.')[1].ljust(3, '0')[:3])
                 ts = ts.replace(microsecond=ms * 1000)
@@ -42,7 +41,6 @@ def parse_llamabench(path):
     return rows
 
 def integrate_trapezoid(data, t_start, t_end):
-    # data: list of (datetime, power)
     in_window = [(t, p) for t, p in data if t_start <= t <= t_end]
     if len(in_window) < 2:
         return 0.0, 0.0, len(in_window), in_window
@@ -66,6 +64,7 @@ if __name__ == '__main__':
     bench_file = sys.argv[1] if len(sys.argv) > 1 else 'data/bench1_decode_llama.csv'
     hw_file = sys.argv[2] if len(sys.argv) > 2 else 'data/hwinfo_bench1.csv'
     n_rep = int(sys.argv[3]) if len(sys.argv) > 3 else 5
+    idle_external_w = float(sys.argv[4]) if len(sys.argv) > 4 else None
 
     hw_data = parse_hwinfo(hw_file)
     ll = parse_llamabench(bench_file)
@@ -79,10 +78,7 @@ if __name__ == '__main__':
     n_gen = int(row['n_gen'])
     n_prompt = int(row['n_prompt'])
     avg_ts = float(row['avg_ts'])
-    total_rep = int(row.get('r', n_rep)) if 'r' in row else n_rep
-    # Durata totale del benchmark: r ripetizioni * avg_ns
     bench_duration_s = (avg_ns * n_rep) / 1e9
-    # Prefill + decode: per la riga di decode puro, n_gen * avg_ns e' il tempo di un'unica ripetizione
     t_start = test_time_local
     t_end = t_start + timedelta(seconds=bench_duration_s)
 
@@ -100,18 +96,33 @@ if __name__ == '__main__':
     print(f'Campioni nella finestra: {n_camp}')
     print(f'Durata effettiva: {durata_eff:.2f} s')
     print(f'Energia lorda: {e_lorda:.2f} J')
+    if durata_eff > 0:
+        print(f'Potenza media finestra: {e_lorda/durata_eff:.2f} W')
 
+    n_token_tot = n_gen * n_rep
+    j_per_token_lord = e_lorda / n_token_tot
+
+    print(f'')
+    print(f'--- Idle baseline ---')
     idle_rate, n_idle = estimate_idle(hw_data, t_start, t_end)
-    if idle_rate is not None:
-        e_idle = idle_rate * durata_eff
-        e_netta = e_lorda - e_idle
-        n_token_tot = n_gen * n_rep
-        j_per_token_net = e_netta / n_token_tot
-        j_per_token_lord = e_lorda / n_token_tot
-        print(f'')
-        print(f'--- Idle baseline ---')
+    if idle_external_w is not None:
+        print(f'Idle esterno (dichiarato): {idle_external_w:.3f} W')
+        idle_to_use = idle_external_w
+        source = 'esterno'
+    elif idle_rate is not None:
         print(f'Campioni idle (pre+post 10s): {n_idle}')
         print(f'Potenza idle stimata: {idle_rate:.3f} W')
+        idle_to_use = idle_rate
+        source = 'bordi'
+    else:
+        idle_to_use = None
+        source = None
+
+    if idle_to_use is not None and durata_eff > 0:
+        e_idle = idle_to_use * durata_eff
+        e_netta = e_lorda - e_idle
+        j_per_token_net = e_netta / n_token_tot
+        print(f'Fonte idle: {source}')
         print(f'Energia idle nella finestra: {e_idle:.2f} J')
         print(f'')
         print(f'--- Risultati ---')
@@ -119,6 +130,6 @@ if __name__ == '__main__':
         print(f'Energia netta: {e_netta:.2f} J')
         print(f'J/token (netto): {j_per_token_net:.4f} J/token')
         print(f'J/token (lordo): {j_per_token_lord:.4f} J/token')
-    else:
-        print('WARN: nessun campione idle per stima baseline')
+        print(f'')
+        print(f'Consiglio: usare J/token netto con idle esterno (pulito) come valore ufficiale')
 
