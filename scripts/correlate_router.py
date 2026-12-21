@@ -56,7 +56,7 @@ def main():
     t_start = datetime.fromtimestamp(d['timing']['t_run_start_epoch'])
     t_end = datetime.fromtimestamp(d['timing']['t_run_end_epoch'])
     total_tokens = d['summary']['total_tokens']
-    tokens_by_model = d['summary']['tokens_by_model']
+    tokens_by_model = d['summary'].get('tokens_by_model', {})
     hw_data = parse_hwinfo(hw_csv)
     e_lorda, durata_eff, n_camp = integrate_trapezoid(hw_data, t_start, t_end)
     print('=== Router Energy Analysis ===')
